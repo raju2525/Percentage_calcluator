@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CGPA → Percentage Converter</title>
+  <style>
+    :root{
+      --bg:#f6f8fb;
+      --card:#ffffff;
+      --accent:#6b46c1;
+      --muted:#6b7280;
+      --success:#10b981;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(180deg, #eef2ff 0%, var(--bg) 100%);
+      color:#111827;
+      padding:28px;
+    }
+    .container{
+      width:100%;
+      max-width:860px;
+      background:var(--card);
+      border-radius:12px;
+      box-shadow:0 8px 30px rgba(14, 23, 41, 0.08);
+      padding:28px;
+    }
+    h1{ margin:0 0 6px 0; font-size:20px; }
+    p.lead { margin:0 0 18px 0; color:var(--muted); }
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:18px;
+    }
+    label{
+      display:block;
+      font-size:13px;
+      margin-bottom:6px;
+      color:var(--muted);
+    }
+    input[type="number"]{
+      width:100%;
+      padding:10px 12px;
+      font-size:15px;
+      border-radius:8px;
+      border:1px solid #e6e9ef;
+      background: #fbfdff;
+      box-sizing:border-box;
+    }
+    .card{
+      padding:14px;
+      border-radius:10px;
+      background:linear-gradient(180deg, #fff, #fbfbff);
+      border:1px solid #eef1ff;
+      min-height:88px;
+    }
+    .result{
+      font-weight:700;
+      font-size:22px;
+      margin-top:8px;
+    }
+    .small { font-size:13px; color:var(--muted); }
+    .formula { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; background:#f7f9ff; padding:8px; border-radius:6px; display:inline-block; margin-top:8px; }
+    .controls { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+    button{
+      background:var(--accent);
+      color:white;
+      border:0;
+      padding:10px 14px;
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:600;
+    }
+    button.secondary{
+      background:transparent;
+      color:var(--accent);
+      border:1px solid rgba(107,70,193,0.12);
+    }
+    .foot { margin-top:18px; color:var(--muted); font-size:13px; }
+    @media (max-width:720px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container" role="main">
+    <h1>CGPA → Percentage Converter</h1>
+    <p class="lead">Enter CGPA values (scale assumed out of 10). Results update live. Formulas used are shown below.</p>
+
+    <div class="grid">
+      <div>
+        <label for="tenth">10th CGPA</label>
+        <input id="tenth" type="number" step="0.01" min="0" max="10" placeholder="e.g. 9.2" value="9.2" />
+        <div class="card">
+          <div class="small">Formula</div>
+          <div class="formula">Percentage = (CGPA × 0.95) × 10  = CGPA × 9.5</div>
+          <div class="result" id="tenthResult">—</div>
+          <div class="small" id="tenthNote"></div>
+        </div>
+      </div>
+
+      <div>
+        <label for="twelfth">12th CGPA</label>
+        <input id="twelfth" type="number" step="0.01" min="0" max="10" placeholder="e.g. 8.6" value="8.6" />
+        <div class="card">
+          <div class="small">Formula</div>
+          <div class="formula">Percentage = (CGPA × 0.95) × 10  = CGPA × 9.5</div>
+          <div class="result" id="twelfthResult">—</div>
+          <div class="small" id="twelfthNote"></div>
+        </div>
+      </div>
+
+      <div>
+        <label for="btech">B.Tech CGPA</label>
+        <input id="btech" type="number" step="0.01" min="0" max="10" placeholder="e.g. 7.4" value="7.4" />
+        <div class="card">
+          <div class="small">Formula</div>
+          <div class="formula">Percentage = (CGPA − 0.5) × 10</div>
+          <div class="result" id="btechResult">—</div>
+          <div class="small" id="btechNote"></div>
+        </div>
+      </div>
+
+      <div>
+        <label>Summary</label>
+        <div class="card" style="display:flex;flex-direction:column;justify-content:center;">
+          <div class="small">Computed percentages (clamped 0–100):</div>
+          <div style="display:flex;gap:12px;margin-top:10px;flex-wrap:wrap;">
+            <div style="min-width:150px;">
+              <div class="small">10th</div>
+              <div class="result" id="sumTenth">—</div>
+            </div>
+            <div style="min-width:150px;">
+              <div class="small">12th</div>
+              <div class="result" id="sumTwelfth">—</div>
+            </div>
+            <div style="min-width:150px;">
+              <div class="small">B.Tech</div>
+              <div class="result" id="sumBtech">—</div>
+            </div>
+          </div>
+
+          <div class="controls" style="margin-top:12px;">
+            <button id="copyBtn">Copy Results</button>
+            <button id="resetBtn" class="secondary">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="foot">Notes: Inputs are assumed on a 0–10 CGPA scale. B.Tech formula may produce values &lt;0 if CGPA &lt;0.5 — results are clamped to 0. Percentages are rounded to 2 decimals.</p>
+  </main>
+
+  <script>
+    // Utility functions
+    const clamp = (v,min,max) => Math.min(max, Math.max(min, v));
+    const round2 = v => Math.round((v + Number.EPSILON) * 100) / 100;
+
+    // Elements
+    const tenthEl = document.getElementById('tenth');
+    const twelfthEl = document.getElementById('twelfth');
+    const btechEl = document.getElementById('btech');
+
+    const tenthResultEl = document.getElementById('tenthResult');
+    const twelfthResultEl = document.getElementById('twelfthResult');
+    const btechResultEl = document.getElementById('btechResult');
+
+    const sumTenth = document.getElementById('sumTenth');
+    const sumTwelfth = document.getElementById('sumTwelfth');
+    const sumBtech = document.getElementById('sumBtech');
+
+    const copyBtn = document.getElementById('copyBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    function compute10th(cgpa){
+      // (CGPA*0.95)*10 => CGPA * 9.5
+      return (cgpa * 0.95) * 10;
+    }
+    function compute12th(cgpa){
+      return (cgpa * 0.95) * 10;
+    }
+    function computeBtech(cgpa){
+      return (cgpa - 0.5) * 10;
+    }
+
+    function showValue(el, value, noteEl){
+      if (isNaN(value)) {
+        el.textContent = '—';
+        if (noteEl) noteEl.textContent = '';
+        return;
+      }
+      const clamped = clamp(value, 0, 100);
+      el.textContent = round2(clamped) + ' %';
+      if (noteEl){
+        if (value !== clamped) noteEl.textContent = 'Note: raw value ' + round2(value) + '% clamped to ' + round2(clamped) + '%';
+        else noteEl.textContent = '';
+      }
+    }
+
+    function updateAll(){
+      const t = parseFloat(tenthEl.value);
+      const tw = parseFloat(twelfthEl.value);
+      const b = parseFloat(btechEl.value);
+
+      const valT = !isNaN(t) ? compute10th(t) : NaN;
+      const valTw = !isNaN(tw) ? compute12th(tw) : NaN;
+      const valB = !isNaN(b) ? computeBtech(b) : NaN;
+
+      showValue(tenthResultEl, valT, document.getElementById('tenthNote'));
+      showValue(twelfthResultEl, valTw, document.getElementById('twelfthNote'));
+      showValue(btechResultEl, valB, document.getElementById('btechNote'));
+
+      showValue(sumTenth, valT);
+      showValue(sumTwelfth, valTw);
+      showValue(sumBtech, valB);
+    }
+
+    // Hooks
+    tenthEl.addEventListener('input', updateAll);
+    twelfthEl.addEventListener('input', updateAll);
+    btechEl.addEventListener('input', updateAll);
+
+    resetBtn.addEventListener('click', () => {
+      tenthEl.value = '';
+      twelfthEl.value = '';
+      btechEl.value = '';
+      updateAll();
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      const t = tenthResultEl.textContent || '—';
+      const tw = twelfthResultEl.textContent || '—';
+      const b = btechResultEl.textContent || '—';
+      const text = `10th: ${t}\n12th: ${tw}\nB.Tech: ${b}\n(formulas: 10th/12th = (CGPA*0.95)*10, B.Tech = (CGPA-0.5)*10)`;
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(()=> copyBtn.textContent = 'Copy Results', 1400);
+      } catch (e) {
+        alert('Could not copy. Here are the results:\\n\\n' + text);
+      }
+    });
+
+    // init
+    updateAll();
+  </script>
+</body>
+</html>
